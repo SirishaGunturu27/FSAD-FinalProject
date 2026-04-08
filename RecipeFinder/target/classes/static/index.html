@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookBook App</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #fff8cc;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: white;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* HERO */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    padding: 40px;
+    align-items: center;
+}
+
+.hero-text h1 {
+    font-size: 48px;
+}
+
+.hero-text span {
+    color: orange;
+}
+
+.hero img {
+    width: 350px;
+    border-radius: 10px;
+}
+
+/* CONTROLS */
+.controls {
+    padding: 20px 40px;
+}
+
+input, select {
+    padding: 10px;
+    margin-right: 10px;
+}
+
+/* CATEGORY */
+.category-section {
+    padding: 20px 40px;
+}
+
+.category-title {
+    font-size: 22px;
+    margin-bottom: 10px;
+}
+
+/* GRID */
+.recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: none;
+    background: orange;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" style="padding:50px;">
+    <h2>Login</h2>
+    <input id="username" placeholder="Enter username">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="navbar">
+    <div class="logo">🍳 CookBook</div>
+</div>
+
+<div class="hero">
+    <div class="hero-text">
+        <h1>The world's <span>smartest</span><br>recipe manager</h1>
+        <p>Find, save and cook amazing recipes easily.</p>
+    </div>
+    <img src="images/thali.jpg">
+</div>
+
+<div class="controls">
+    <input type="text" id="search" placeholder="Search..." oninput="searchRecipes()">
+    <select id="category" onchange="filterCategory()">
+        <option value="all">All</option>
+        <option value="Chinese">Chinese</option>
+        <option value="South Indian">South Indian</option>
+        <option value="North Indian">North Indian</option>
+        <option value="Sweet">Sweet</option>
+        <option value="Italian">Italian</option>
+    </select>
+</div>
+
+<div id="recipeList"></div>
+
+<h2 style="padding-left:40px;">❤️ My Cookbook</h2>
+<div id="cookbook" class="recipes-grid" style="padding:20px 40px;"></div>
+
+</div>
+
+<script>
+
+/* LOCAL IMAGES */
+let allRecipes = [
+
+{name:"Sambar Rice",category:"South Indian",imageUrl:"images/sambar.jpg",description:"Traditional South Indian lentil rice.",ingredients:"Rice, Dal, Tamarind, Vegetables",steps:"Cook dal → add veggies → mix tamarind → combine with rice"},
+
+
+{name:"Chicken Fry",category:"South Indian",imageUrl:"images/chickenfry.jpg",description:"Spicy fried chicken.",ingredients:"Chicken, Spices, Oil",steps:"Marinate → fry → serve hot"},
+
+{name:"Fried Rice",category:"Chinese",imageUrl:"images/friedrice.jpg",description:"Classic Chinese fried rice.",ingredients:"Rice, Soy sauce, Vegetables",steps:"Stir fry veggies → add rice → mix sauces"},
+
+{name:"Hakka Noodles",category:"Chinese",imageUrl:"images/noodless.jpg",description:"Street-style noodles.",ingredients:"Noodles, Veggies, Sauces",steps:"Boil noodles → stir fry → mix sauces"},
+
+{name:"Butter Chicken",category:"North Indian",imageUrl:"images/butterchicken.jpg",description:"Creamy chicken curry.",ingredients:"Chicken, Butter, Cream",steps:"Cook chicken → prepare gravy → mix"},
+
+{name:"Paneer Tikka",category:"North Indian",imageUrl:"images/paneer.jpg",description:"Grilled paneer cubes.",ingredients:"Paneer, Spices, Yogurt",steps:"Marinate → grill → serve"},
+
+{name:"Gulab Jamun",category:"Sweet",imageUrl:"images/gulabjamun.jpg",description:"Sweet syrup balls.",ingredients:"Milk powder, Sugar",steps:"Make balls → fry → soak"},
+
+{name:"Rasgulla",category:"Sweet",imageUrl:"images/rasgulla.jpg",description:"Soft spongy dessert.",ingredients:"Milk, Sugar syrup",steps:"Prepare balls → boil in syrup"},
+
+{name:"Chilli Chicken",category:"Chinese",imageUrl:"images/chillichicken.jpg",description:"Spicy Indo-Chinese dish.",ingredients:"Chicken, Sauces, Chili",steps:"Fry chicken → add sauces → cook"},
+
+{name:"Manchurian",category:"Chinese",imageUrl:"images/manchurian.jpg",description:"Veg Manchurian gravy.",ingredients:"Veg balls, Sauces",steps:"Fry balls → prepare gravy → mix"},
+{
+	name:"Pasta",
+	category:"Italian",
+	imageUrl:"/images/pasta.jpg",
+	description:"Creamy and delicious pasta.",
+	ingredients:"Pasta, Cream, Cheese, Vegetables",
+	steps:"Boil pasta → prepare sauce → mix together → serve hot"
+	},
+	{
+		name:"Focaccia Bread",
+		category:"Italian",
+		imageUrl:"/images/facoccia.jpg",
+		description:"Soft Italian flatbread with olive oil and herbs.",
+		ingredients:"Flour, Yeast, Olive oil, Salt, Rosemary",
+		steps:"Prepare dough → let it rise → press into tray → add toppings → bake until golden"
+		},
+		{
+			name:"Braciole",
+			category:"Italian",
+			imageUrl:"/images/braciole.jpg",
+			description:"Italian stuffed meat rolls cooked in rich tomato sauce.",
+			ingredients:"Beef slices, Garlic, Parsley, Cheese, Tomato sauce",
+			steps:"Flatten beef → add stuffing → roll and tie → cook in sauce → serve hot"
+			},
+			{
+				name:"Ragi Sangati",
+				category:"South Indian",
+				imageUrl:"/images/ragisangathi.jpg",
+				description:"Traditional Andhra dish made with ragi flour and rice.",
+				ingredients:"Ragi flour, Rice, Water, Salt",
+				steps:"Cook rice → add ragi flour → mix well → shape into balls → serve with curry"
+				},
+
+				{
+				name:"Chicken Biryani",
+				category:"South Indian",
+				imageUrl:"/images/chickenbiryani.jpg",
+				description:"Aromatic rice dish cooked with chicken and spices.",
+				ingredients:"Rice, Chicken, Spices, Onions",
+				steps:"Marinate chicken → cook rice → layer and dum cook → serve hot"
+				},
+
+				{
+				name:"Gongura Chicken",
+				category:"South Indian",
+				imageUrl:"/images/gongurachicken.jpg",
+				description:"Tangy Andhra chicken curry made with gongura leaves.",
+				ingredients:"Chicken, Gongura leaves, Spices",
+				steps:"Cook chicken → add gongura paste → simmer → serve hot"
+				},
+				{
+					name:"Chilli Chowmein",
+					category:"Chinese",
+					imageUrl:"/images/ChilliChowmein.jpg",
+					description:"Spicy stir-fried noodles with vegetables and sauces.",
+					ingredients:"Noodles, Capsicum, Onion, Soy sauce, Chili sauce",
+					steps:"Boil noodles → stir fry veggies → add sauces → mix noodles → serve hot"
+					},
+					{
+						name:"Dal Makhani",
+						category:"North Indian",
+						imageUrl:"/images/Dalmakhani.jpg",
+						description:"Rich and creamy black lentil curry cooked with butter and spices.",
+						ingredients:"Black lentils, Butter, Cream, Tomato, Spices",
+						steps:"Soak dal → cook until soft → prepare gravy → mix and simmer → add cream"
+						},
+
+						{
+						name:"Malai Kofta",
+						category:"North Indian",
+						imageUrl:"/images/MalaiKofta.jpg",
+						description:"Soft paneer and potato dumplings in creamy gravy.",
+						ingredients:"Paneer, Potato, Cream, Spices",
+						steps:"Make kofta balls → fry → prepare gravy → add kofta → serve hot"
+						},
+						{
+							name:"Chole Bhature",
+							category:"North Indian",
+							imageUrl:"/images/cholebhature.jpg",
+							description:"Popular Punjabi dish with spicy chickpea curry and deep-fried bread.",
+							ingredients:"Chickpeas, Flour, Spices, Onion, Tomato",
+							steps:"Cook chickpeas → prepare masala gravy → knead dough → fry bhature → serve hot"
+							},
+							{
+								name:"Putarekulu",
+								category:"Sweet",
+								imageUrl:"/images/putarekulu.jpg",
+								description:"Traditional Andhra sweet made with rice starch sheets and jaggery.",
+								ingredients:"Rice starch sheets, Jaggery, Ghee",
+								steps:"Prepare thin sheets → add jaggery filling → roll carefully → serve"
+								},
+
+								{
+								name:"Payasam",
+								category:"Sweet",
+								imageUrl:"/images/payasam.jpg",
+								description:"Classic Indian dessert made with milk, vermicelli, and sugar.",
+								ingredients:"Milk, Vermicelli, Sugar, Dry fruits",
+								steps:"Boil milk → add vermicelli → cook → add sugar & nuts → serve"
+								},
+
+								{
+								name:"Kaju Katli",
+								category:"Sweet",
+								imageUrl:"/images/kajukatli.jpg",
+								description:"Famous Indian sweet made from cashew paste.",
+								ingredients:"Cashews, Sugar, Ghee",
+								steps:"Grind cashews → cook with sugar → roll → cut into diamonds"
+								},
+								{
+									name:"Osso Buco",
+									category:"Italian",
+									imageUrl:"/images/ossobucco.jpg",
+									description:"Classic Italian slow-cooked veal shanks in a rich sauce.",
+									ingredients:"Veal shanks, Tomato, Carrot, Onion, Garlic, Wine",
+									steps:"Brown meat → add vegetables → pour sauce → slow cook until tender → serve"
+									},
+
+									{
+									name:"Caprese Salad",
+									category:"Italian",
+									imageUrl:"/images/capresesalad.jpg",
+									description:"Fresh Italian salad with tomato, mozzarella, and basil.",
+									ingredients:"Tomato, Mozzarella, Basil, Olive oil, Salt",
+									steps:"Slice tomato & cheese → arrange → add basil → drizzle olive oil → serve fresh"
+									}
+
+];
+
+let cookbook = [];
+
+function login(){
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    displayByCategory();
+}
+
+function displayByCategory(){
+    let container = document.getElementById("recipeList");
+    container.innerHTML = "";
+
+    let categories = ["South Indian","Chinese","North Indian","Sweet","Italian"];
+
+    categories.forEach(cat=>{
+        let filtered = allRecipes.filter(r=>r.category===cat);
+
+        container.innerHTML += `
+        <div class="category-section">
+            <div class="category-title">${cat}</div>
+            <div class="recipes-grid">
+                ${filtered.map(r=>card(r)).join("")}
+            </div>
+        </div>`;
+    });
+}
+
+function card(r){
+    return `
+    <div class="card">
+        <img src="${r.imageUrl}">
+        <div class="card-content">
+            <h3>${r.name}</h3>
+            <p>${r.description}</p>
+            <p><b>Ingredients:</b> ${r.ingredients}</p>
+            <p><b>Steps:</b> ${r.steps}</p>
+            <button onclick='likeRecipe(${JSON.stringify(r)})'>❤️ Save</button>
+        </div>
+    </div>`;
+}
+
+function likeRecipe(r){
+    cookbook.push(r);
+    displayCookbook();
+}
+
+function displayCookbook(){
+    let container = document.getElementById("cookbook");
+    container.innerHTML = cookbook.map(r=>card(r)).join("");
+}
+
+function searchRecipes(){
+    let val = document.getElementById("search").value.toLowerCase();
+    let filtered = allRecipes.filter(r=>r.name.toLowerCase().includes(val));
+    document.getElementById("recipeList").innerHTML =
+        `<div class="recipes-grid">${filtered.map(r=>card(r)).join("")}</div>`;
+}
+
+function filterCategory(){
+    let cat = document.getElementById("category").value;
+    if(cat==="all") return displayByCategory();
+
+    let filtered = allRecipes.filter(r=>r.category===cat);
+    document.getElementById("recipeList").innerHTML =
+        `<div class="recipes-grid">${filtered.map(r=>card(r)).join("")}</div>`;
+}
+
+</script>
+
+</body>
+</html>
